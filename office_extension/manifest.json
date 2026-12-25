@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Office Quick Replies",
+  "version": "1.0.0",
+  "description": "Adds an 'office' submenu to the right-click context menu with grouped Arabic replies compatible with WhatsApp Web.",
+  "permissions": [
+    "contextMenus",
+    "activeTab",
+    "scripting",
+    "clipboardWrite"
+  ],
+  "host_permissions": [
+    "https://web.whatsapp.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://web.whatsapp.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

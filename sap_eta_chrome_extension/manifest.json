@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "SAP ETA Auto Downloader",
+  "version": "1.0",
+  "description": "أداة لتحميل بيانات فواتير البيع والشراء لسنة كاملة (من شهر 1 إلى 12) من بوابة الضرائب المصرية (SAP ZETA_MCFAPP).",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://fpascs.eta.gov.eg/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "SAP ETA Downloader"
+  }
+}
