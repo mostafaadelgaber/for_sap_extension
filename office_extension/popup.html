@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>إدارة ردود Office</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+        width: 360px;
+        margin: 0;
+        padding: 12px;
+        background: #f7f8fa;
+        color: #1f2937;
+      }
+      h1 {
+        font-size: 15px;
+        margin: 0 0 10px;
+      }
+      .add-box {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+      select, input[type="text"] {
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 6px 8px;
+        font-size: 12px;
+        background: #fff;
+      }
+      input[type="text"] {
+        flex: 1;
+      }
+      button {
+        border: none;
+        border-radius: 6px;
+        padding: 6px 10px;
+        font-size: 12px;
+        cursor: pointer;
+        background: #2563eb;
+        color: #fff;
+      }
+      button.secondary {
+        background: #e2e8f0;
+        color: #0f172a;
+      }
+      button.danger {
+        background: #dc2626;
+        padding: 5px 8px;
+      }
+      button.save-item {
+        background: #16a34a;
+        padding: 5px 8px;
+      }
+      .group {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 8px;
+        margin-bottom: 10px;
+      }
+      .group-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 700;
+        font-size: 12px;
+        margin-bottom: 6px;
+        color: #334155;
+      }
+      .item-row {
+        display: flex;
+        gap: 4px;
+        margin-bottom: 6px;
+      }
+      .item-row input {
+        font-size: 12px;
+        padding: 5px 6px;
+      }
+      .footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .status {
+        font-size: 11px;
+        color: #15803d;
+        min-height: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>ردود Office السريعة</h1>
+
+    <div class="add-box">
+      <select id="groupSelect"></select>
+      <input id="newTextInput" type="text" placeholder="اكتب جملة جديدة..." />
+      <button id="addBtn" type="button">إضافة</button>
+    </div>
+
+    <div id="groupsContainer"></div>
+
+    <div class="footer">
+      <button id="addGroupBtn" class="secondary" type="button">+ مجموعة جديدة</button>
+      <button id="resetBtn" class="secondary" type="button">استعادة الافتراضي</button>
+    </div>
+    <div id="status" class="status"></div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

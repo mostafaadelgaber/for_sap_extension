@@ -1,7 +1,8 @@
 const PARENT_ID = "office_parent";
+const STORAGE_KEY = "office_menu_groups";
 const CONTEXTS = ["editable", "page", "selection"];
 
-const MENU_GROUPS = [
+const DEFAULT_GROUPS = [
   [
     { id: "g1_1", text: "تم التفريغ شراء" },
     { id: "g1_2", text: "تم التفريغ م.ادارية" },
@@ -22,15 +23,31 @@ const MENU_GROUPS = [
   ]
 ];
 
-// Build a quick lookup map from menu item ID -> exact text
-const TEXT_BY_ID = new Map();
-for (const group of MENU_GROUPS) {
-  for (const item of group) {
-    TEXT_BY_ID.set(item.id, item.text);
-  }
+let TEXT_BY_ID = new Map();
+
+function rebuildLookupMap(groups) {
+  TEXT_BY_ID = new Map();
+  groups.forEach((group, gIdx) => {
+    group.forEach((item, iIdx) => {
+      const id = item.id || `g${gIdx + 1}_${iIdx + 1}`;
+      TEXT_BY_ID.set(id, item.text);
+    });
+  });
 }
 
-function buildContextMenu() {
+async function getStoredGroups() {
+  const data = await chrome.storage.local.get(STORAGE_KEY);
+  if (Array.isArray(data[STORAGE_KEY]) && data[STORAGE_KEY].length > 0) {
+    return data[STORAGE_KEY];
+  }
+  await chrome.storage.local.set({ [STORAGE_KEY]: DEFAULT_GROUPS });
+  return DEFAULT_GROUPS;
+}
+
+async function buildContextMenu() {
+  const groups = await getStoredGroups();
+  rebuildLookupMap(groups);
+
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
       id: PARENT_ID,
@@ -38,7 +55,7 @@ function buildContextMenu() {
       contexts: CONTEXTS
     });
 
-    MENU_GROUPS.forEach((group, groupIndex) => {
+    groups.forEach((group, groupIndex) => {
       if (groupIndex > 0) {
         chrome.contextMenus.create({
           id: `separator_${groupIndex}`,
@@ -48,14 +65,15 @@ function buildContextMenu() {
         });
       }
 
-      for (const item of group) {
+      group.forEach((item, itemIndex) => {
+        const id = item.id || `g${groupIndex + 1}_${itemIndex + 1}`;
         chrome.contextMenus.create({
-          id: item.id,
+          id,
           parentId: PARENT_ID,
           title: item.text,
           contexts: CONTEXTS
         });
-      }
+      });
     });
 
     console.log("[Office Menu] Context menu registered successfully.");
@@ -66,7 +84,22 @@ chrome.runtime.onInstalled.addListener(() => {
   buildContextMenu();
 });
 
+chrome.runtime.onStartup.addListener(() => {
+  buildContextMenu();
+});
+
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName === "local" && changes[STORAGE_KEY]) {
+    buildContextMenu();
+  }
+});
+
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+  if (TEXT_BY_ID.size === 0) {
+    const groups = await getStoredGroups();
+    rebuildLookupMap(groups);
+  }
+
   const textToInsert = TEXT_BY_ID.get(info.menuItemId);
   if (!textToInsert || !tab || !tab.id) {
     return;
